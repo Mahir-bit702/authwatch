@@ -6,7 +6,8 @@
 
 AuthWatch is a lightweight blue-team tool that analyzes authentication logs and
 flags suspicious login behavior. It uses explainable rules, requires no external
-services, and is safe to run locally.
+services, and is safe to run locally. On Windows, it can read genuine successful
+and failed login events directly from the Security event log.
 
 ## What it detects
 
@@ -52,6 +53,27 @@ authwatch samples/auth_events.jsonl --json
 AuthWatch returns exit code `1` when alerts are found, which makes it useful in
 automated pipelines. Exit code `2` means the input or arguments were invalid.
 
+## Scan real Windows login events
+
+Open **PowerShell as Administrator**, enter the AuthWatch folder, and run:
+
+```powershell
+.venv\Scripts\python.exe -m pip install -e .
+.venv\Scripts\python.exe -m authwatch --windows --minutes 60
+```
+
+This read-only command queries Windows Security event IDs `4624` (successful login)
+and `4625` (failed login), normalizes them, and applies the same detection rules.
+Change `60` to the number of minutes you want to inspect. Add a blocklist if needed:
+
+```powershell
+.venv\Scripts\python.exe -m authwatch --windows --minutes 1440 --blocklist samples\blocklist.txt
+```
+
+Windows login events do not normally contain country coordinates. Consequently,
+country and impossible-travel detections require enriched JSONL data, while brute
+force, blocklisted-IP, and administrator-login detection work directly.
+
 ## Input format
 
 Use newline-delimited JSON (JSONL), with one event per line:
@@ -73,7 +95,7 @@ python -m unittest discover -s tests -v
 
 ```text
 authwatch/
-├── authwatch/          # Detection engine and CLI
+├── authwatch/          # Detection engine, Windows collector, and CLI
 ├── samples/            # Synthetic, safe demonstration logs
 ├── tests/              # Automated unit tests
 └── .github/workflows/  # CI test workflow
@@ -86,7 +108,7 @@ The sample IP addresses use documentation-only ranges and do not identify real s
 
 ## Roadmap
 
-- CSV and Windows Event Log adapters
+- Live watch mode and alert de-duplication
 - Configurable YAML detection rules
 - HTML dashboard export
 - Optional GeoIP database integration
