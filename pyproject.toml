@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "authwatch"
+version = "1.0.0"
+description = "A defensive authentication-log analyzer for suspicious login detection"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Mahir Faisal" }]
+keywords = ["cybersecurity", "blue-team", "siem", "log-analysis", "python"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+]
+
+[project.scripts]
+authwatch = "authwatch.cli:main"
+
+[tool.setuptools]
+packages = ["authwatch"]
