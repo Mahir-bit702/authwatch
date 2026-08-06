@@ -1,0 +1,94 @@
+# AuthWatch
+
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-unittest-success)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+AuthWatch is a lightweight blue-team tool that analyzes authentication logs and
+flags suspicious login behavior. It uses explainable rules, requires no external
+services, and is safe to run locally.
+
+## What it detects
+
+| Detection | Default severity | Why it matters |
+|---|---:|---|
+| Brute-force attempt | High | Repeated failures from one IP against one account |
+| Impossible travel | Critical | Two successful logins require unrealistic travel speed |
+| Known malicious IP | Critical | Source appears in a supplied blocklist |
+| New country | Medium | Account succeeds from a country not previously observed |
+| Admin login | Medium | Successful access to a privileged account |
+
+## Quick start
+
+```bash
+git clone https://github.com/YOUR-USERNAME/authwatch.git
+cd authwatch
+python -m venv .venv
+```
+
+Activate the virtual environment:
+
+```bash
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+
+# Linux/macOS
+source .venv/bin/activate
+```
+
+Install and analyze the included safe sample data:
+
+```bash
+python -m pip install -e .
+authwatch samples/auth_events.jsonl --blocklist samples/blocklist.txt
+```
+
+For JSON output:
+
+```bash
+authwatch samples/auth_events.jsonl --json
+```
+
+AuthWatch returns exit code `1` when alerts are found, which makes it useful in
+automated pipelines. Exit code `2` means the input or arguments were invalid.
+
+## Input format
+
+Use newline-delimited JSON (JSONL), with one event per line:
+
+```json
+{"timestamp":"2026-07-13T08:00:00Z","username":"analyst","source_ip":"203.0.113.10","success":true,"country":"MY","latitude":3.139,"longitude":101.6869,"is_admin":false}
+```
+
+Required fields are `timestamp`, `username`, `source_ip`, and Boolean `success`.
+Coordinates, country, and `is_admin` are optional.
+
+## Run the tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Project structure
+
+```text
+authwatch/
+├── authwatch/          # Detection engine and CLI
+├── samples/            # Synthetic, safe demonstration logs
+├── tests/              # Automated unit tests
+└── .github/workflows/  # CI test workflow
+```
+
+## Ethics
+
+This project is intended for defensive monitoring and authorized security work.
+The sample IP addresses use documentation-only ranges and do not identify real systems.
+
+## Roadmap
+
+- CSV and Windows Event Log adapters
+- Configurable YAML detection rules
+- HTML dashboard export
+- Optional GeoIP database integration
+
+Contributions and suggestions are welcome.
