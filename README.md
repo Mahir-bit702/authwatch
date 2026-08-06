@@ -21,7 +21,7 @@ services, and is safe to run locally.
 ## Quick start
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/authwatch.git
+git clone https://github.com/Mahir-bit702/authwatch.git
 cd authwatch
 python -m venv .venv
 ```
