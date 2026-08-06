@@ -74,6 +74,25 @@ Windows login events do not normally contain country coordinates. Consequently,
 country and impossible-travel detections require enriched JSONL data, while brute
 force, blocklisted-IP, and administrator-login detection work directly.
 
+## Continuous Windows monitoring
+
+For continuous monitoring with desktop notifications, open VS Code as
+**Administrator** and run:
+
+```powershell
+.venv\Scripts\python.exe -m authwatch --windows --watch --interval 15 --notify
+```
+
+AuthWatch checks the Security log every 15 seconds, suppresses duplicate alerts,
+prints new alerts in the terminal, displays a best-effort Windows notification,
+and appends evidence to `authwatch-alerts.jsonl`. Stop it safely with `Ctrl+C`.
+
+To monitor without desktop notifications:
+
+```powershell
+.venv\Scripts\python.exe -m authwatch --windows --watch --interval 15
+```
+
 ## Input format
 
 Use newline-delimited JSON (JSONL), with one event per line:
@@ -108,7 +127,7 @@ The sample IP addresses use documentation-only ranges and do not identify real s
 
 ## Roadmap
 
-- Live watch mode and alert de-duplication
+- Windows service or Scheduled Task installation
 - Configurable YAML detection rules
 - HTML dashboard export
 - Optional GeoIP database integration
