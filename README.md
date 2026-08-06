@@ -1,135 +1,174 @@
-# AuthWatch
+# AuthWatch // Incident Cinema
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+> **Every login leaves a story.** AuthWatch turns authentication evidence into a
+> cinematic, explainable incident replay—locally, defensively, and without sending
+> security data to the cloud.
+
 [![Tests](https://github.com/Mahir-bit702/authwatch/actions/workflows/tests.yml/badge.svg)](https://github.com/Mahir-bit702/authwatch/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Version](https://img.shields.io/badge/version-2.0.0-67e8f9)
+![Privacy](https://img.shields.io/badge/privacy-local--only-6ee7b7)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-AuthWatch is a lightweight blue-team tool that analyzes authentication logs and
-flags suspicious login behavior. It uses explainable rules, requires no external
-services, and is safe to run locally. On Windows, it can read genuine successful
-and failed login events directly from the Security event log.
+AuthWatch is a blue-team portfolio project with a real Windows authentication
+collector, explainable detection rules, incident correlation, MITRE ATT&CK context,
+continuous monitoring, and an offline visual dashboard called **Incident Cinema**.
 
-## What it detects
+## Launch the cinematic demo
 
-| Detection | Default severity | Why it matters |
-|---|---:|---|
-| Brute-force attempt | High | Repeated failures from one IP against one account |
-| Impossible travel | Critical | Two successful logins require unrealistic travel speed |
-| Known malicious IP | Critical | Source appears in a supplied blocklist |
-| New country | Medium | Account succeeds from a country not previously observed |
-| Admin login | Medium | Successful access to a privileged account |
-
-## Quick start
-
-```bash
-git clone https://github.com/Mahir-bit702/authwatch.git
-cd authwatch
-python -m venv .venv
-```
-
-Activate the virtual environment:
-
-```bash
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-
-# Linux/macOS
-source .venv/bin/activate
-```
-
-Install and analyze the included safe sample data:
-
-```bash
-python -m pip install -e .
-authwatch samples/auth_events.jsonl --blocklist samples/blocklist.txt
-```
-
-For JSON output:
-
-```bash
-authwatch samples/auth_events.jsonl --json
-```
-
-AuthWatch returns exit code `1` when alerts are found, which makes it useful in
-automated pipelines. Exit code `2` means the input or arguments were invalid.
-
-## Scan real Windows login events
-
-Open **PowerShell as Administrator**, enter the AuthWatch folder, and run:
+The demo uses only synthetic RFC 5737 documentation addresses, so it is safe to
+show in class, an interview, or a portfolio recording.
 
 ```powershell
+git clone https://github.com/Mahir-bit702/authwatch.git
+cd authwatch
+py -m venv .venv
 .venv\Scripts\python.exe -m pip install -e .
+.venv\Scripts\python.exe -m authwatch --demo --dashboard
+```
+
+AuthWatch opens `http://127.0.0.1:8765` and presents the incident as a replayable
+three-act story. Use **Replay the incident** to reveal each scene and **Export
+evidence** to download the complete local JSON evidence package.
+
+## Monitor real Windows login activity
+
+Open VS Code as **Administrator**, open this repository, and run:
+
+```powershell
+git pull
+.venv\Scripts\python.exe -m pip install -e .
+.venv\Scripts\python.exe -m authwatch --windows --watch --dashboard --interval 15 --notify
+```
+
+While the command is running, AuthWatch repeatedly reads the local Windows Security
+log, updates the dashboard, suppresses duplicate alerts, shows best-effort desktop
+notifications, and appends new evidence to `authwatch-alerts.jsonl`. Press `Ctrl+C`
+to stop.
+
+## What makes it different
+
+- **Incident Cinema:** replays authentication incidents as scenes instead of a wall of alerts.
+- **Signal correlation:** combines simultaneous indicators into one higher-confidence incident.
+- **MITRE ATT&CK context:** maps relevant detections to techniques such as T1110 and T1078.
+- **Explainable risk:** every score is backed by named rules and preserved evidence.
+- **Actionable response:** each incident includes concise analyst recommendations.
+- **Offline by design:** dashboard binds only to `127.0.0.1`; no CDN, analytics, or cloud API.
+- **Evidence export:** produces a portable JSON package for review or a portfolio demonstration.
+- **Accessible demo mode:** tells the complete story without requiring Windows administrator access.
+
+## Detection coverage
+
+| Detection | Severity | Source | ATT&CK context |
+|---|---:|---|---|
+| Repeated failed logins | High | Windows event 4625 or JSONL | T1110 Brute Force |
+| Successful administrator login | Medium | Windows event 4624 or JSONL | T1078 Valid Accounts |
+| Known malicious IP | Critical | User-supplied blocklist | Threat-intelligence match |
+| New login country | Medium | Enriched JSONL | T1078 Valid Accounts |
+| Impossible travel | Critical | Enriched JSONL with coordinates | T1078 Valid Accounts |
+
+Windows login events normally do not contain country coordinates. Therefore,
+geographic detections require enriched JSONL input, while brute-force and privileged
+login detection work directly with Windows Security telemetry.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Windows 4624/4625<br>or JSONL] --> B[Normalization]
+    B --> C[Detection rules]
+    C --> D[Signal correlation]
+    D --> E[Incident story +<br>MITRE context]
+    E --> F[Local dashboard]
+    E --> G[JSON evidence]
+```
+
+The dashboard server exposes only explicit assets and read-only state endpoints,
+adds a restrictive Content Security Policy, disables caching, and rejects unknown
+paths. Usernames and IP addresses are rendered as text rather than executable HTML.
+
+## Other commands
+
+Analyze the included JSONL sample in the terminal:
+
+```powershell
+.venv\Scripts\python.exe -m authwatch samples\auth_events.jsonl --blocklist samples\blocklist.txt
+```
+
+Scan the previous hour once without continuous monitoring:
+
+```powershell
 .venv\Scripts\python.exe -m authwatch --windows --minutes 60
 ```
 
-This read-only command queries Windows Security event IDs `4624` (successful login)
-and `4625` (failed login), normalizes them, and applies the same detection rules.
-Change `60` to the number of minutes you want to inspect. Add a blocklist if needed:
-
-```powershell
-.venv\Scripts\python.exe -m authwatch --windows --minutes 1440 --blocklist samples\blocklist.txt
-```
-
-Windows login events do not normally contain country coordinates. Consequently,
-country and impossible-travel detections require enriched JSONL data, while brute
-force, blocklisted-IP, and administrator-login detection work directly.
-
-## Continuous Windows monitoring
-
-For continuous monitoring with desktop notifications, open VS Code as
-**Administrator** and run:
+Run continuous monitoring without the dashboard:
 
 ```powershell
 .venv\Scripts\python.exe -m authwatch --windows --watch --interval 15 --notify
 ```
 
-AuthWatch checks the Security log every 15 seconds, suppresses duplicate alerts,
-prints new alerts in the terminal, displays a best-effort Windows notification,
-and appends evidence to `authwatch-alerts.jsonl`. Stop it safely with `Ctrl+C`.
-
-To monitor without desktop notifications:
+Generate machine-readable output:
 
 ```powershell
-.venv\Scripts\python.exe -m authwatch --windows --watch --interval 15
+.venv\Scripts\python.exe -m authwatch samples\auth_events.jsonl --json
 ```
 
-## Input format
+## Test the project
 
-Use newline-delimited JSON (JSONL), with one event per line:
-
-```json
-{"timestamp":"2026-07-13T08:00:00Z","username":"analyst","source_ip":"203.0.113.10","success":true,"country":"MY","latitude":3.139,"longitude":101.6869,"is_admin":false}
+```powershell
+.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Required fields are `timestamp`, `username`, `source_ip`, and Boolean `success`.
-Coordinates, country, and `is_admin` are optional.
-
-## Run the tests
-
-```bash
-python -m unittest discover -s tests -v
-```
+The test suite covers detection behavior, Windows XML parsing, Python 3.10 timestamp
+compatibility, duplicate suppression, notifications, evidence logging, incident
+correlation, dashboard security headers, the local API, and demo-mode integration.
 
 ## Project structure
 
 ```text
 authwatch/
-├── authwatch/          # Detection engine, Windows collector, and CLI
-├── samples/            # Synthetic, safe demonstration logs
-├── tests/              # Automated unit tests
-└── .github/workflows/  # CI test workflow
+├── authwatch/
+│   ├── analyzer.py          # Detection engine and risk scores
+│   ├── windows.py           # Read-only Windows event collector
+│   ├── monitor.py           # Continuous monitoring and notifications
+│   ├── story.py             # Correlation and incident narrative engine
+│   ├── dashboard.py         # Local-only API and HTTP server
+│   └── dashboard_assets/    # Offline cinematic interface
+├── docs/
+│   ├── ARCHITECTURE.md      # Design and security boundaries
+│   └── DEMO.md              # 90-second portfolio walkthrough
+├── samples/                 # Synthetic demonstration evidence
+├── tests/                   # Automated regression suite
+└── .github/workflows/       # Python 3.10 and 3.12 CI
 ```
 
-## Ethics
+## Honest scope
 
-This project is intended for defensive monitoring and authorized security work.
-The sample IP addresses use documentation-only ranges and do not identify real systems.
+AuthWatch monitors authentication activity while it is running. It is not an
+antivirus, EDR replacement, firewall, or automated blocking system. MITRE mappings
+provide analyst context; they do not prove that an attacker used a technique.
+False positives remain possible, and important decisions should always be verified
+against additional evidence.
+
+## Documentation
+
+- [Architecture and security boundaries](docs/ARCHITECTURE.md)
+- [90-second demonstration script](docs/DEMO.md)
+- [Security policy](SECURITY.md)
+- [Contributing guide](CONTRIBUTING.md)
 
 ## Roadmap
 
-- Windows service or Scheduled Task installation
-- Configurable YAML detection rules
-- HTML dashboard export
-- Optional GeoIP database integration
+- Installable Windows service or Scheduled Task mode
+- Signed HTML/PDF incident reports
+- Optional offline GeoIP database enrichment
+- Windows event bookmark persistence across restarts
+- Configurable detection rules and organization-specific baselines
 
-Contributions and suggestions are welcome.
+## Ethics
+
+Use AuthWatch only on devices and logs you own or are explicitly authorized to
+monitor. The project is defensive, read-only, and intentionally ships without
+attack automation.
+
+Released under the [MIT License](LICENSE).

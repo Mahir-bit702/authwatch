@@ -5,10 +5,13 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import threading
 from collections import Counter
 from pathlib import Path
 
 from .analyzer import analyze_events, load_events
+from .dashboard import DashboardState, serve_dashboard
+from .demo import demo_blocklist, demo_events
 from .monitor import append_alert_log, monitor_windows_events, notify_windows
 from .windows import collect_windows_events
 
@@ -24,11 +27,15 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Read real login events from the local Windows Security log",
     )
+    parser.add_argument("--demo", action="store_true", help="Load a safe cinematic incident demonstration")
     parser.add_argument("--minutes", type=int, default=60, help="Windows history to scan")
     parser.add_argument("--max-events", type=int, default=5000, help="Maximum Windows events to read")
     parser.add_argument("--watch", action="store_true", help="Continuously monitor Windows logins")
     parser.add_argument("--interval", type=int, default=15, help="Watch interval in seconds")
     parser.add_argument("--notify", action="store_true", help="Show Windows desktop notifications")
+    parser.add_argument("--dashboard", action="store_true", help="Open the local Incident Cinema dashboard")
+    parser.add_argument("--port", type=int, default=8765, help="Local dashboard port")
+    parser.add_argument("--no-browser", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument(
         "--alert-log",
         default="authwatch-alerts.jsonl",
@@ -49,6 +56,7 @@ def main(argv: list[str] | None = None) -> int:
         or args.minutes < 1
         or args.max_events < 1
         or args.interval < 1
+        or not 1 <= args.port <= 65535
     ):
         print("error: numeric options must be positive and threshold must be >= 2", file=sys.stderr)
         return 2
@@ -58,20 +66,31 @@ def main(argv: list[str] | None = None) -> int:
     if args.notify and not args.watch:
         print("error: --notify requires --watch", file=sys.stderr)
         return 2
-    if args.windows and args.log_file:
-        print("error: choose either --windows or a JSONL log file, not both", file=sys.stderr)
+    source_count = int(args.windows) + int(args.demo) + int(bool(args.log_file))
+    if source_count > 1:
+        print("error: choose one source: --windows, --demo, or a JSONL log file", file=sys.stderr)
         return 2
-    if not args.windows and not args.log_file:
-        print("error: provide a JSONL log file or use --windows", file=sys.stderr)
+    if source_count == 0:
+        print("error: provide a JSONL log file, --windows, or --demo", file=sys.stderr)
+        return 2
+    if args.json and args.dashboard:
+        print("error: --json and --dashboard cannot be used together", file=sys.stderr)
         return 2
 
     try:
         malicious_ips = _load_blocklist(args.blocklist)
+        if args.demo:
+            malicious_ips.update(demo_blocklist())
         if args.watch:
+            if args.dashboard:
+                return _run_dashboard_monitor(args, malicious_ips)
             return _run_windows_monitor(args, malicious_ips)
         if args.windows:
             events = collect_windows_events(minutes=args.minutes, max_events=args.max_events)
             source = f"Windows Security log (last {args.minutes} minutes)"
+        elif args.demo:
+            events = demo_events()
+            source = "Synthetic incident reel · RFC 5737 documentation ranges"
         else:
             events = load_events(args.log_file)
             source = str(args.log_file)
@@ -81,6 +100,10 @@ def main(argv: list[str] | None = None) -> int:
             failure_window_minutes=args.window,
             malicious_ips=malicious_ips,
         )
+        if args.dashboard:
+            state = DashboardState(mode="replay", source=source)
+            state.seed(events_scanned=len(events), alerts=alerts)
+            return serve_dashboard(state, port=args.port, open_browser=not args.no_browser)
     except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -90,6 +113,31 @@ def main(argv: list[str] | None = None) -> int:
     else:
         _print_report(len(events), alerts, source=source)
     return 1 if alerts else 0
+
+
+def _run_dashboard_monitor(args: argparse.Namespace, malicious_ips: set[str]) -> int:
+    state = DashboardState(mode="live", source="Windows Security log · rolling live window")
+
+    def monitor_worker() -> None:
+        try:
+            cycles = monitor_windows_events(
+                interval_seconds=args.interval,
+                failure_threshold=args.failure_threshold,
+                failure_window_minutes=args.window,
+                max_events=args.max_events,
+                malicious_ips=malicious_ips,
+            )
+            for cycle in cycles:
+                state.apply_cycle(cycle)
+                if cycle.new_alerts:
+                    append_alert_log(args.alert_log, cycle.new_alerts)
+                    if args.notify:
+                        notify_windows(cycle.new_alerts)
+        except (OSError, ValueError) as exc:
+            state.set_error(str(exc))
+
+    threading.Thread(target=monitor_worker, name="authwatch-monitor", daemon=True).start()
+    return serve_dashboard(state, port=args.port, open_browser=not args.no_browser)
 
 
 def _run_windows_monitor(args: argparse.Namespace, malicious_ips: set[str]) -> int:

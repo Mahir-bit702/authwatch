@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">AuthWatch signal shield</title>
+  <defs>
+    <linearGradient id="g" x1="9" y1="5" x2="55" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#67e8f9"/>
+      <stop offset=".52" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#fb7185"/>
+    </linearGradient>
+  </defs>
+  <path fill="#080b10" stroke="url(#g)" stroke-width="2.5" d="M32 4 54 13v16c0 14-8.9 24.4-22 31C18.9 53.4 10 43 10 29V13L32 4Z"/>
+  <path fill="none" stroke="#67e8f9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M17 32h7l3-9 5 18 4-12 3 6h8"/>
+  <circle cx="32" cy="32" r="3" fill="#fb7185"/>
+</svg>

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "authwatch"
-version = "1.2.0"
+version = "2.0.0"
 description = "A defensive authentication-log analyzer for suspicious login detection"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -22,3 +22,6 @@ authwatch = "authwatch.cli:main"
 
 [tool.setuptools]
 packages = ["authwatch"]
+
+[tool.setuptools.package-data]
+authwatch = ["dashboard_assets/*"]

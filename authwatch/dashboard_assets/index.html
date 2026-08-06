@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="AuthWatch local incident replay and Windows authentication monitoring dashboard">
+  <title>AuthWatch // Incident Cinema</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="AuthWatch home">
+      <img src="/logo.svg" alt="" width="42" height="42">
+      <span class="brand-copy">
+        <strong>AUTHWATCH</strong>
+        <small>INCIDENT CINEMA // 2.0</small>
+      </span>
+    </a>
+    <div class="topbar-meta">
+      <span class="privacy-mark"><i aria-hidden="true"></i> LOCAL-ONLY</span>
+      <span id="connectionStatus" class="status-pill status-loading">
+        <i aria-hidden="true"></i> CONNECTING
+      </span>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero shell" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow"><span>AUTHENTICATION DEFENSE</span><b id="modeLabel">REPLAY MODE</b></p>
+        <h1 id="heroTitle">Every login<br><em>leaves a story.</em></h1>
+        <p class="hero-lede">
+          AuthWatch transforms raw Windows login evidence into a human-readable incident narrative—
+          correlated, explainable, and mapped to MITRE ATT&amp;CK.
+        </p>
+        <div class="hero-actions">
+          <button id="replayButton" class="button button-primary" type="button">
+            <span class="play-icon" aria-hidden="true">▶</span>
+            Replay the incident
+          </button>
+          <button id="exportButton" class="button button-ghost" type="button">Export evidence</button>
+        </div>
+        <div class="source-line">
+          <span>INTELLIGENCE SOURCE</span>
+          <strong id="sourceLabel">Waiting for telemetry…</strong>
+        </div>
+      </div>
+
+      <div class="threat-orbit" aria-label="Animated threat posture visualization">
+        <div class="orbit-caption">
+          <span>THREAT POSTURE</span>
+          <strong id="postureLabel">CALIBRATING</strong>
+        </div>
+        <div id="radar" class="radar posture-calm">
+          <div class="radar-ring ring-one"></div>
+          <div class="radar-ring ring-two"></div>
+          <div class="radar-ring ring-three"></div>
+          <div class="radar-crosshair"></div>
+          <div class="radar-sweep"></div>
+          <div id="radarPoints" class="radar-points"></div>
+          <div class="radar-core">
+            <span id="riskNumber">00</span>
+            <small>RISK INDEX</small>
+          </div>
+        </div>
+        <div class="orbit-footer">
+          <span><i class="legend-dot dot-critical"></i> Critical</span>
+          <span><i class="legend-dot dot-medium"></i> Elevated</span>
+          <span><i class="legend-dot dot-low"></i> Normal</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics shell" aria-label="Security summary">
+      <article class="metric">
+        <span>EVENTS IN FRAME</span>
+        <strong id="eventsMetric">—</strong>
+        <small>Latest evidence window</small>
+      </article>
+      <article class="metric">
+        <span>CORRELATED INCIDENTS</span>
+        <strong id="incidentsMetric">—</strong>
+        <small>Signals grouped by identity</small>
+      </article>
+      <article class="metric">
+        <span>CRITICAL SIGNALS</span>
+        <strong id="criticalMetric">—</strong>
+        <small>Immediate review recommended</small>
+      </article>
+      <article class="metric">
+        <span>ATT&amp;CK TECHNIQUES</span>
+        <strong id="mitreMetric">—</strong>
+        <small>Explainable mappings</small>
+      </article>
+    </section>
+
+    <section class="cinema shell" aria-labelledby="cinemaTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">THE INCIDENT THEATER</p>
+          <h2 id="cinemaTitle">Watch the evidence unfold.</h2>
+        </div>
+        <div class="replay-controls" aria-label="Replay controls">
+          <button id="previousButton" type="button" aria-label="Previous incident">←</button>
+          <span id="sceneCounter">SCENE 00 / 00</span>
+          <button id="nextButton" type="button" aria-label="Next incident">→</button>
+        </div>
+      </div>
+
+      <div class="cinema-grid">
+        <article id="incidentStage" class="incident-stage empty-stage">
+          <div class="stage-light" aria-hidden="true"></div>
+          <div class="stage-topline">
+            <span id="actLabel">WAITING FOR THE FIRST SIGNAL</span>
+            <span id="incidentId">AW-000000000000</span>
+          </div>
+          <div class="stage-content">
+            <div>
+              <span id="severityBadge" class="severity-badge severity-low">NO INCIDENT</span>
+              <h3 id="incidentTitle">The stage is quiet.</h3>
+              <p id="incidentNarrative">
+                When AuthWatch correlates suspicious authentication evidence, the incident story will appear here.
+              </p>
+            </div>
+            <div id="scoreRing" class="score-ring score-low">
+              <span id="incidentScore">00</span>
+              <small>RISK</small>
+            </div>
+          </div>
+          <dl class="identity-grid">
+            <div><dt>IDENTITY</dt><dd id="identityValue">—</dd></div>
+            <div><dt>SOURCE</dt><dd id="sourceValue">—</dd></div>
+            <div><dt>OBSERVED</dt><dd id="timeValue">—</dd></div>
+          </dl>
+          <div class="stage-lower">
+            <div>
+              <h4>RECOMMENDED RESPONSE</h4>
+              <ol id="recommendationList" class="recommendations">
+                <li>Monitor active authentication telemetry.</li>
+              </ol>
+            </div>
+            <div>
+              <h4>SIGNALS IN SCENE</h4>
+              <div id="ruleChips" class="chip-row"><span>NONE</span></div>
+            </div>
+          </div>
+        </article>
+
+        <aside class="timeline-panel" aria-labelledby="timelineTitle">
+          <div class="panel-heading">
+            <div><span>CHRONOLOGY</span><h3 id="timelineTitle">Evidence reel</h3></div>
+            <span id="timelineCount">0 scenes</span>
+          </div>
+          <ol id="timeline" class="timeline">
+            <li class="timeline-empty">No incidents recorded yet.</li>
+          </ol>
+        </aside>
+      </div>
+    </section>
+
+    <section class="intelligence shell" aria-label="Threat intelligence details">
+      <article class="intel-panel mitre-panel">
+        <div class="panel-heading">
+          <div><span>FRAMEWORK</span><h3>MITRE ATT&amp;CK coverage</h3></div>
+          <span id="tacticCount">0 tactics</span>
+        </div>
+        <div id="mitreGrid" class="mitre-grid">
+          <p class="panel-empty">Technique mappings will appear with correlated incidents.</p>
+        </div>
+      </article>
+
+      <article class="intel-panel evidence-panel">
+        <div class="panel-heading">
+          <div><span>AUDIT TRAIL</span><h3>Evidence ledger</h3></div>
+          <span id="evidenceCount">0 signals</span>
+        </div>
+        <div id="evidenceLedger" class="evidence-ledger">
+          <p class="panel-empty">The evidence ledger is currently empty.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="manifesto shell">
+      <p class="eyebrow">DESIGN PRINCIPLE 01</p>
+      <blockquote>
+        “Security alerts should not be a wall of noise.<br>
+        They should tell an analyst <em>what happened next.</em>”
+      </blockquote>
+      <div class="manifesto-grid">
+        <div><strong>LOCAL</strong><span>Bound to 127.0.0.1</span></div>
+        <div><strong>EXPLAINABLE</strong><span>Every score names its rule</span></div>
+        <div><strong>DEFENSIVE</strong><span>Read-only Windows telemetry</span></div>
+        <div><strong>AUDITABLE</strong><span>Evidence exported as JSON</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer shell">
+    <span>AUTHWATCH // EVERY LOGIN LEAVES A STORY</span>
+    <span id="lastUpdated">Awaiting first frame</span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
