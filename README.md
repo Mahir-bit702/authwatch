@@ -1,7 +1,7 @@
 # AuthWatch
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-unittest-success)
+[![Tests](https://github.com/Mahir-bit702/authwatch/actions/workflows/tests.yml/badge.svg)](https://github.com/Mahir-bit702/authwatch/actions/workflows/tests.yml)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 AuthWatch is a lightweight blue-team tool that analyzes authentication logs and
