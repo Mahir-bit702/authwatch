@@ -41,9 +41,12 @@ class WindowsEventTests(unittest.TestCase):
         self.assertEqual(parse_windows_events(xml), [])
 
     def test_handles_adjacent_event_fragments(self):
-        xml = windows_event(4625, 0, "guest", "::ffff:203.0.113.9")
+        xml = windows_event(4625, 0, "guest", "::ffff:203.0.113.9").replace(
+            ".0000000Z", ".1234567Z"
+        )
         events = parse_windows_events(xml)
         self.assertEqual(events[0].source_ip, "203.0.113.9")
+        self.assertEqual(events[0].timestamp.microsecond, 123456)
 
 
 if __name__ == "__main__":

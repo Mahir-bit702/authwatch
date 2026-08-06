@@ -115,7 +115,7 @@ def _parse_event(node: ET.Element) -> AuthEvent | None:
     system_time = time_node.attrib.get("SystemTime")
     if not system_time:
         return None
-    timestamp = datetime.fromisoformat(system_time.replace("Z", "+00:00"))
+    timestamp = _parse_windows_timestamp(system_time)
     if timestamp.tzinfo is None:
         timestamp = timestamp.replace(tzinfo=timezone.utc)
 
@@ -149,6 +149,15 @@ def _normalize_ip(value: str) -> str:
     if value in {"", "-", "::1", "127.0.0.1"}:
         return "LOCAL"
     return value
+
+
+def _parse_windows_timestamp(value: str) -> datetime:
+    """Parse Windows timestamps on Python 3.10, which accepts at most 6 fractional digits."""
+    normalized = re.sub(r"(\.\d{6})\d+(?=Z|[+-]\d{2}:\d{2}$)", r"\1", value)
+    timestamp = datetime.fromisoformat(normalized.replace("Z", "+00:00"))
+    if timestamp.tzinfo is None:
+        timestamp = timestamp.replace(tzinfo=timezone.utc)
+    return timestamp
 
 
 def _child(parent: ET.Element, name: str) -> ET.Element | None:
