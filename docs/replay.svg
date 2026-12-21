@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 438" width="1120" height="438" role="img" aria-labelledby="title desc">
+  <title id="title">AuthWatch · Synthetic sign-in investigation</title>
+  <desc id="desc">Eight events generate five alerts and three incidents. Three alerts for the same login at 02:00 UTC are grouped into a single incident with a risk score of 100.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2=".4"><stop stop-color="#041510"/><stop offset=".58" stop-color="#07141c"/><stop offset="1" stop-color="#101629"/></linearGradient>
+    <linearGradient id="rail"><stop stop-color="#57f8b1"/><stop offset=".52" stop-color="#72deed"/><stop offset="1" stop-color="#ad99ef"/></linearGradient>
+  </defs>
+  <style>
+    text{font-family:Arial,Helvetica,sans-serif;fill:#eef8fc}
+    .mono{font-family:Consolas,'Liberation Mono',monospace}
+    .tag{font:600 15px Consolas,'Liberation Mono',monospace;letter-spacing:1.6px;fill:#8ea9b6}
+    .when{font:600 18px Consolas,'Liberation Mono',monospace;fill:#b3c7d1}
+    .row{font-size:22px}
+    .detail{font-size:17px;fill:#a4b9c6}
+    .score{font:700 19px Consolas,'Liberation Mono',monospace;text-anchor:middle}
+    .mint{fill:#61f6b0}.cyan{fill:#72dfef}.muted{fill:#9bb1be}.hot{fill:#ff92a4}.amber{fill:#f8c677}
+  </style>
+  <rect x="1" y="1" width="1118" height="436" rx="22" fill="url(#bg)" stroke="#304555"/>
+  <path d="M32 2H1088" stroke="url(#rail)" stroke-width="2"/>
+  <g transform="translate(40 28)" fill="none" stroke="#61f6b0" stroke-width="3" stroke-linejoin="round">
+    <path d="M18 0 35 6V19Q34 31 18 39Q2 31 1 19V6Z"/><path d="M6 20H13L17 11L21 26L25 18H30"/>
+  </g>
+  <text x="91" y="57" font-size="32" font-weight="700" letter-spacing="-.8">AuthWatch</text>
+  <text x="283" y="55" class="tag mint">INCIDENT REPLAY</text>
+  <text x="1077" y="52" class="mono muted" font-size="16" text-anchor="end">SYNTHETIC DATA  /  06 AUG 2026</text>
+  <path d="M40 87H1080" stroke="#2a404b"/>
+  <g class="mono">
+    <text x="43" y="142" font-size="40" font-weight="700" class="mint">8</text><text x="78" y="141" font-size="24">sign-in events</text>
+    <text x="446" y="142" font-size="40" font-weight="700" class="cyan">5</text><text x="481" y="141" font-size="24">alerts</text>
+    <text x="831" y="142" font-size="40" font-weight="700" fill="#c6b2ff" style="fill:#c6b2ff">3</text><text x="867" y="141" font-size="24">incidents</text>
+  </g>
+  <path d="M262 131H384l-7-7m7 7-7 7 M606 131H766l-7-7m7 7-7 7" stroke="url(#rail)" stroke-width="2" fill="none"/>
+  <g class="tag"><text x="43" y="194" class="tag">TIME · UTC</text><text x="193" y="194" class="tag">ALERTS</text><text x="760" y="194" class="tag">ACCOUNT</text><text x="1020" y="194" text-anchor="middle" class="tag">RISK</text></g>
+  <path d="M40 209H1080M40 274H1080M40 351H1080" stroke="#253846"/>
+  <rect x="27" y="274" width="1066" height="77" rx="10" fill="#14323a" opacity=".68"/>
+  <path d="M157 242V385" stroke="#43616a" stroke-width="1.5"/>
+  <circle cx="157" cy="242" r="6" fill="#f8c677"/><circle cx="157" cy="312" r="11" fill="#ff92a4" opacity=".18"/><circle cx="157" cy="312" r="6" fill="#ff92a4"/><circle cx="157" cy="385" r="6" fill="#72dfef"/>
+  <text x="43" y="249" class="when">01:14</text><text x="193" y="249" class="row">Five failed sign-ins</text><text x="760" y="249" class="mono" font-size="20">admin</text>
+  <text x="43" y="319" class="when">02:00</text><text x="193" y="308" class="row" font-weight="700">Blocklist match, new country, impossible travel</text><text x="193" y="334" class="detail">All three alerts share a timestamp, account and source IP.</text><text x="760" y="319" class="mono" font-size="20">mahir</text>
+  <text x="43" y="392" class="when">02:05</text><text x="193" y="392" class="row">Successful administrator sign-in</text><text x="760" y="392" class="mono" font-size="20">admin</text>
+  <rect x="978" y="224" width="84" height="36" rx="9" fill="#322719"/><text x="1020" y="249" class="score amber">80</text>
+  <rect x="978" y="294" width="84" height="36" rx="9" fill="#412331"/><text x="1020" y="319" class="score hot">100</text>
+  <rect x="978" y="367" width="84" height="36" rx="9" fill="#102d3a"/><text x="1020" y="392" class="score cyan">45</text>
+</svg>

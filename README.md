@@ -1,8 +1,6 @@
-# AuthWatch // Incident Cinema
+# AuthWatch · Windows sign-in monitoring
 
-> **Every login leaves a story.** AuthWatch turns authentication evidence into a
-> cinematic, explainable incident replay—locally, defensively, and without sending
-> security data to the cloud.
+AuthWatch turns Windows authentication events and JSONL records into incident timelines. It runs locally, shows the rules behind each alert and exports the evidence as JSON.
 
 [![Tests](https://github.com/Mahir-bit702/authwatch/actions/workflows/tests.yml/badge.svg)](https://github.com/Mahir-bit702/authwatch/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
@@ -10,9 +8,13 @@
 ![Privacy](https://img.shields.io/badge/privacy-local--only-6ee7b7)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-AuthWatch is a blue-team portfolio project with a real Windows authentication
-collector, explainable detection rules, incident correlation, MITRE ATT&CK context,
-continuous monitoring, and an offline visual dashboard called **Incident Cinema**.
+[![AuthWatch synthetic replay. Eight events generated five alerts. Three alerts refer to one login, leaving three incidents for review.](docs/replay.svg)](docs/INVESTIGATION.md)
+
+### [Case study · Why five alerts became three incidents](docs/INVESTIGATION.md)
+
+Three alerts point to one sign-in from a new country. Two depend on the same location data. The walkthrough explains how the score reaches 100, which evidence to check next and why a high score alone cannot confirm a compromise.
+
+[Detection rules](authwatch/analyzer.py) · [Correlation logic](authwatch/story.py) · [Tests](tests) · [Architecture](docs/ARCHITECTURE.md)
 
 ## Launch the cinematic demo
 
@@ -46,7 +48,7 @@ log, updates the dashboard, suppresses duplicate alerts, shows best-effort deskt
 notifications, and appends new evidence to `authwatch-alerts.jsonl`. Press `Ctrl+C`
 to stop.
 
-## What makes it different
+## How analysts use the dashboard
 
 - **Incident Cinema:** replays authentication incidents as scenes instead of a wall of alerts.
 - **Signal correlation:** combines simultaneous indicators into one higher-confidence incident.
@@ -136,13 +138,15 @@ authwatch/
 │   └── dashboard_assets/    # Offline cinematic interface
 ├── docs/
 │   ├── ARCHITECTURE.md      # Design and security boundaries
-│   └── DEMO.md              # 90-second portfolio walkthrough
+│   ├── DEMO.md              # 90-second portfolio walkthrough
+│   ├── INVESTIGATION.md     # Reproducible synthetic case
+│   └── replay.svg           # Alert correlation in the demo
 ├── samples/                 # Synthetic demonstration evidence
 ├── tests/                   # Automated regression suite
 └── .github/workflows/       # Python 3.10 and 3.12 CI
 ```
 
-## Honest scope
+## Scope and limitations
 
 AuthWatch monitors authentication activity while it is running. It is not an
 antivirus, EDR replacement, firewall, or automated blocking system. MITRE mappings
@@ -152,6 +156,7 @@ against additional evidence.
 
 ## Documentation
 
+- [Synthetic sign-in investigation](docs/INVESTIGATION.md)
 - [Architecture and security boundaries](docs/ARCHITECTURE.md)
 - [90-second demonstration script](docs/DEMO.md)
 - [Security policy](SECURITY.md)
